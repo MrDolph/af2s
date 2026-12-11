@@ -2,13 +2,24 @@ import { NextRequest, NextResponse } from 'next/server';
 import { hashPasscode, MINITAB_COOKIE, MINITAB_ADMIN_COOKIE } from '@/lib/utils/minitabAuth';
 
 export const config = {
-  matcher: ['/minitab/:path*'],
+  matcher: ['/minitab/:path*', '/quantum-practice/:path*', '/quantum-practice-lab/:path*'],
 };
 
 const SESSION_COOKIE = 'af2s_minitab_sid';
 
 export async function proxy(req: NextRequest) {
   const { pathname } = req.nextUrl;
+  const quantum = pathname === '/quantum-practice' || pathname.startsWith('/quantum-practice/')
+    || pathname === '/quantum-practice-lab' || pathname.startsWith('/quantum-practice-lab/')
+    || pathname === '/minitab/admin/quantum-practice' || pathname.startsWith('/minitab/admin/quantum-practice/');
+  const instructorLogin = () => {
+    const res = NextResponse.redirect(new URL('/minitab/admin/login', req.url));
+    if (quantum) {
+      res.headers.set('Cache-Control', 'private, no-store');
+      res.headers.set('X-Robots-Tag', 'noindex, nofollow');
+    }
+    return res;
+  };
 
   // The student login page must stay reachable — otherwise nobody could ever
   // get past the gate to enter the passcode in the first place.
@@ -19,20 +30,25 @@ export async function proxy(req: NextRequest) {
   // The admin dashboard is a completely separate area with its own passcode,
   // checked before the student gate below — a student's passcode never
   // grants access here, and vice versa.
-  if (pathname === '/minitab/admin' || pathname.startsWith('/minitab/admin/')) {
+  if (quantum || pathname === '/minitab/admin' || pathname.startsWith('/minitab/admin/')) {
     if (pathname === '/minitab/admin/login') {
       return NextResponse.next();
     }
     const adminExpected = process.env.MINITAB_ADMIN_PASSCODE;
     if (!adminExpected) {
-      return NextResponse.redirect(new URL('/minitab/admin/login', req.url));
+      return instructorLogin();
     }
     const adminCookie = req.cookies.get(MINITAB_ADMIN_COOKIE)?.value;
     const adminExpectedHash = await hashPasscode(adminExpected);
     if (adminCookie !== adminExpectedHash) {
-      return NextResponse.redirect(new URL('/minitab/admin/login', req.url));
+      return instructorLogin();
     }
-    return NextResponse.next();
+    const res = NextResponse.next();
+    if (quantum) {
+      res.headers.set('Cache-Control', 'private, no-store');
+      res.headers.set('X-Robots-Tag', 'noindex, nofollow');
+    }
+    return res;
   }
 
   const expected = process.env.MINITAB_PASSCODE;

@@ -1,7 +1,9 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
-  /* config options here */
+  outputFileTracingIncludes: {
+    '/quantum-practice-lab/*': ['./src/private/quantum-practice/**/*'],
+  },
 };
 
 export default nextConfig;

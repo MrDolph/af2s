@@ -1,4 +1,5 @@
 import Image from 'next/image';
+import styles from './about-spacing.module.css';
 import Link from 'next/link';
 import { AppHeader } from '@/components/layout/AppHeader';
 
@@ -8,9 +9,9 @@ const portfolio = 'https://mrdof-portfolio.vercel.app/';
 
 export default function AboutPage() {
   return (
-    <>
+    <div className={styles.page}>
       <AppHeader />
-      <main className="mx-auto max-w-4xl space-y-5 px-4 py-5 text-gray-900 sm:px-6 sm:py-8">
+      <main className={`${styles.main} mx-auto w-full max-w-4xl space-y-5 px-4 text-gray-900 sm:px-6`}>
         <section className="rounded-2xl border border-indigo-100 bg-indigo-50 p-4 sm:p-6">
           <p className="text-xs font-semibold uppercase tracking-wide text-indigo-700">A-Factor STEM Studio</p>
           <h1 className="mt-1 text-2xl font-bold tracking-tight sm:text-4xl">Learn STEM by doing</h1>
@@ -67,8 +68,8 @@ export default function AboutPage() {
         </section>
       </main>
       <footer className="border-t border-gray-200 bg-white">
-        <div className="mx-auto max-w-4xl space-y-2 px-4 py-4 sm:px-6">
-          <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-sm text-gray-600">
+        <div className={`${styles.footerContent} mx-auto w-full max-w-4xl px-4 sm:px-6`}>
+          <div className={`${styles.brand} flex flex-wrap items-center gap-x-2 gap-y-1 text-sm text-gray-600`}>
             <Image src="/icon.png" alt="" width={20} height={20} className="rounded" />
             <strong className="text-gray-900">A-Factor STEM Studio</strong>
             <span className="text-xs">© {new Date().getFullYear()} A-Factor EdTech Solutions</span>
@@ -77,12 +78,11 @@ export default function AboutPage() {
             <Link href="/" className="inline-flex min-h-10 items-center hover:underline">Home</Link>
             <Link href="/stem" className="inline-flex min-h-10 items-center hover:underline">Simulations</Link>
             <Link href="/about" aria-current="page" className="inline-flex min-h-10 items-center hover:underline">About</Link>
-            <a href={portfolio} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-10 items-center hover:underline">Portfolio ↗</a>
             <Link href="/privacy/analytics" className="inline-flex min-h-10 items-center hover:underline">Usage privacy</Link>
             <Link href="/minitab/admin/login" className="inline-flex min-h-10 items-center hover:underline">Instructor Login</Link>
           </nav>
         </div>
       </footer>
-    </>
+    </div>
   );
 }

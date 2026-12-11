@@ -25,8 +25,8 @@ export function MinitabBar() {
     }).catch(() => {}); // best-effort — a failed beacon shouldn't disrupt the page
   }, [pathname]);
 
-  // The login page has nothing to log out of yet — hide the bar there.
-  if (pathname === '/minitab/login') return null;
+  // Instructor routes use their own navigation and logout; this bar is student-only.
+  if (pathname === '/minitab/login' || pathname.startsWith('/minitab/admin')) return null;
 
   const isHub = pathname === '/minitab';
 
